@@ -1,5 +1,6 @@
 import numpy as np,struct,json
-f=open('model/model.safetensors','rb')
+import os
+f=open(os.getenv('LOCALSCRIBE_WEIGHTS','model/model.safetensors'),'rb')
 meta=json.loads(f.read(struct.unpack('<Q',f.read(8))[0]))
 offset=f.tell()
 def tensor(name):

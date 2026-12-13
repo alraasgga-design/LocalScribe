@@ -2,6 +2,14 @@
 
 Windows에서 한국어 및 한영 혼합 인터뷰를 전사하고 화자별로 정리하는 Qwen3 AUTO 실험판입니다. 모델을 준비한 뒤 녹음 처리와 태그 편집은 로컬에서 실행됩니다.
 
+## Windows 배포판 0.1.0
+
+1. [Windows x64 ZIP](https://github.com/alraasgga-design/LocalScribe/releases/download/v0.1.0/LocalScribe-0.1.0-Windows-x64.zip) 전체를 압축 해제합니다.
+2. [model.safetensors 다운로드 (4.70 GB)](https://huggingface.co/TeamUNIVA/qwen3_asr_1.7b_ko/resolve/a8b7485274ac50e80a685f3813489fed475adc5f/model.safetensors?download=true) 후 파일 이름을 그대로 유지해 LocalScribe.exe 옆의 model 폴더에 넣습니다.
+3. LocalScribe.exe를 실행합니다. 모델을 아직 받지 않았다면 첫 화면의 다운로드 버튼을 사용해도 됩니다. Python은 별도 설치할 필요가 없습니다.
+
+Intel GPU와 OpenVINO 호환 드라이버가 필요합니다. NPU는 선택 사항입니다. 모델을 다운로드한 후 사용자 드라이브에 최소 10 GiB를 확보하세요. 최초 실행 시 파일을 검증하고 FP16으로 변환합니다. 결과와 배치별 캐시는 `%LOCALAPPDATA%\LocalScribe\0.1`에 남습니다. 다른 배치를 사용하면 추가 공간이 필요합니다. 실행 파일은 코드 서명되지 않았습니다.
+
 ## 사용 방법
 
 1. 녹음을 선택하고 언어와 화자 수를 지정합니다. 인원을 모르면 AUTO를 선택합니다.
@@ -42,4 +50,4 @@ Pop-Location
 - 변경은 작업 브랜치에서 개발하고 테스트 후 main에 반영합니다. 변경 내역은 [CHANGELOG](CHANGELOG.md)에 기록합니다.
 - 모델 없이 실행하는 테스트는 `python -m unittest discover -v`입니다. GPU 검증은 별도로 1인, 2인, 4인 음성과 한영 혼합 설정에서 화자 수, 태그 변경, 저장 및 다시 불러오기를 확인합니다.
 - 이슈에는 재현 절차와 기기 및 버전만 기입합니다. 녹음, 전사문, 화자 이름, 개인 경로가 포함된 로그는 첨부하지 마세요.
-- 다음 작업은 모델 설치 자동화와 장치 호환성 사전 검사입니다. 현재 버전은 소스 배포판입니다.
+- Windows 패키지는 `python build_windows.py BASE DEPS TOKENIZER OUTPUT`으로 생성합니다. BASE에는 검수된 임베디드 Python 3.12 환경(runtime, Tk와 의존성 포함), Licenses, Versions.txt, Third-party.txt 및 app 아래 화자 모델이 필요합니다. DEPS는 psutil 7.2.2 설치 폴더, TOKENIZER는 한국어 모델의 tokenizer.json 경로, OUTPUT은 출력 폴더입니다. .NET Framework 4 x64 C# 컴파일러를 사용합니다. 빌드 입력 파일은 별도 관리합니다.

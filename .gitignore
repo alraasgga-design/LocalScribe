@@ -3,6 +3,7 @@
 !/.gitignore
 !/*.py
 !/*.pyw
+!/Launch.cs
 !/README.md
 !/CHANGELOG.md
 !/requirements.txt

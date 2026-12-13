@@ -6,7 +6,7 @@ import sherpa_onnx as so
 import kaldi_native_fbank as knf
 import openvino as ov
 
-from locations import SPEAKER as ROOT
+from locations import SPEAKER as ROOT, CACHE
 
 @lru_cache(maxsize=1)
 def models(device):
@@ -15,7 +15,7 @@ def models(device):
     for path,shape in [('speaker.onnx',[1,300,80]),('sherpa-onnx-pyannote-segmentation-3-0/model.onnx',[1,1,160000])]:
         m=core.read_model(ROOT/path)
         m.reshape(shape)
-        options={'CACHE_DIR':str(ROOT/'ov-cache'),'PERFORMANCE_HINT':'LATENCY'}
+        options={'CACHE_DIR':str(CACHE/'ov-cache'),'PERFORMANCE_HINT':'LATENCY'}
         if device=='GPU':options['INFERENCE_PRECISION_HINT']=ov.Type.f32
         net=core.compile_model(m,device,options)
         if not all(d.split('.')[0]==device for d in net.get_property('EXECUTION_DEVICES')):

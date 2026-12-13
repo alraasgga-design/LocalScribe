@@ -4,7 +4,10 @@ from pathlib import Path
 import os,sys,subprocess,threading,queue,json,ctypes
 ctypes.windll.user32.SetProcessDPIAware()
 r=tk.Tk()
-r.title('LocalScribe  |  인터뷰 녹취  ·  Qwen3 AUTO')
+import openvino as ov
+available={d.split('.')[0] for d in ov.Core().available_devices}
+choices=[d for d in ('NPU','GPU','CPU') if d in available]
+r.title('LocalScribe 0.1  |  인터뷰 녹취  ·  Qwen3 AUTO')
 r.geometry(f'1060x{max(800,min(1140,r.winfo_screenheight()-130))}')
 r.minsize(990,800)
 bg='#F1F4F8'; ink='#103D40'; muted='#50647B'; blue='#006962'; white='#FFFFFF'
@@ -98,10 +101,10 @@ def begin():
     elif c.isdecimal() and 1<=int(c)<=999:count=int(c)
     else:return mb.showwarning('화자 수','참여 인원을 숫자로 입력하거나 목록에서 선택하세요.')
     job=dict(batch=int(batch.get()),parallel=parallel.get(),paths=paths,mixed=language.current()==1,count=count,dest=dest,
-             speaker_device=('NPU','GPU','CPU')[speaker_device.current()],
-             device=('CPU','GPU','NPU')[device.current()])
+             speaker_device=speaker_device.get(),
+             device=device.get())
     try:
-        proc=subprocess.Popen([str(Path(sys.executable).with_name('python.exe')),str(Path(__file__).with_name('worker.py'))],
+        proc=subprocess.Popen([str(Path(sys.executable).with_name('python.exe')),'-s','-B','-X','utf8',str(Path(__file__).with_name('worker.py'))],
             stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,text=True,encoding='utf-8',
             creationflags=subprocess.CREATE_NO_WINDOW,env=dict(os.environ,HF_HUB_OFFLINE='1',PYTHONUTF8='1'))
     except OSError as e:return mb.showerror('실행 오류',str(e))
@@ -205,10 +208,10 @@ note('AUTO로 화자를 분석한 뒤 대표 음성을 듣고 이름이나 역�
 note('녹취 후에는 결과 태그 수정으로 화자 전체 또는 선택한 발언만 바꿀 수 있습니다.')
 title('음성 인코더',3)
 devices=frame(panel);devices.grid(row=3,column=1,columnspan=2,sticky='ew',pady=(10,0))
-device=ttk.Combobox(devices,values=['CPU','GPU · Arc','NPU · AI Boost'],state='readonly',width=15)
-device.current(2);device.pack(side='left')
+device=ttk.Combobox(devices,values=choices,state='readonly',width=15)
+device.current(0);device.pack(side='left')
 lab(devices,'화자 분석',10,ink,True).pack(side='left',padx=(22,10))
-speaker_device=ttk.Combobox(devices,values=['NPU · AI Boost','GPU · Arc','CPU'],state='readonly',width=15)
+speaker_device=ttk.Combobox(devices,values=choices,state='readonly',width=15)
 speaker_device.current(0);speaker_device.pack(side='left')
 title('GPU 배치',4)
 labrow=frame(panel);labrow.grid(row=4,column=1,columnspan=2,sticky='ew',pady=(8,0))
