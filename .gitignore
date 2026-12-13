@@ -1,0 +1,15 @@
+# Only explicitly reviewed source and documentation belong here.
+*
+!/.gitignore
+!/*.py
+!/*.pyw
+!/README.md
+!/CHANGELOG.md
+!/requirements.txt
+!/NOTICE.md
+!/LICENSE
+!/tests/
+!/tests/test_*.py
+!/.github/
+!/.github/workflows/
+!/.github/workflows/test.yml
